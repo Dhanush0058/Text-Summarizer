@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text Summarizer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #22d3ee;
+      --border: rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.18), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+
+    .container {
+      width: min(100%, 720px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.35);
+      padding: 2rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+
+    h3 {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    p {
+      margin: 0 0 1.5rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 1rem;
+      font-size: 1rem;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button {
+      width: fit-content;
+      padding: 0.95rem 1.6rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .summary-output {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .summary-output h3 {
+      margin-top: 0;
+      color: var(--text);
+    }
+
+    #summary_text {
+      margin-top: 0.75rem;
+      color: var(--text);
+      line-height: 1.85;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+    <div class ="container">
+  <h1>Text Summarzing</h1>
+  <h3> using Huggging face</h3>
+  <p> Write or Paste your Content below for Quick Summary</p>
+
+  <form id ="summarization-form">
+    <textarea id = "dialogue-input" placeholder = " Enter your Content here" required></textarea>
+    <button type = "submit">Summary</button>
+  </form>
+  <div id ="summary-output">
+    <h3> Content Summary </h3>
+    <p id = "summary-text"></p>
+  </div>
+</div>
+<script>
+document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // Get references to elements
+    const dialogueInput = document.getElementById("dialogue-input");
+    const summaryText = document.getElementById("summary-text");
+    const submitButton = e.target.querySelector("button");
+
+    const dialogue = dialogueInput.value.trim();
+    if (!dialogue) return;
+
+    // Show processing message and disable button
+    summaryText.innerText = "Processing...";
+    submitButton.disabled = true;
+
+    try {
+        // Send dialogue to backend
+        const response = await fetch("/summarize/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dialogue }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Server error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        summaryText.innerText = data.summary || "No summary returned.";
+    } catch (err) {
+        // Show any error messages
+        summaryText.innerText = `Error: ${err.message}`;
+    } finally {
+        // Re-enable the button
+        submitButton.disabled = false;
+    }
+});
+</script>
+</body>
+</html>
