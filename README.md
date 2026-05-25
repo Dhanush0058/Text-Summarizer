@@ -93,6 +93,11 @@ Summarizes the provided text.
 - **Starlette** - ASGI toolkit
 - **HTML/CSS** - Frontend
 
+## ScreenShot
+
+<img width="1916" height="860" alt="Screenshot 2026-05-25 212541" src="https://github.com/user-attachments/assets/11f296ae-5b00-4894-8c99-ff6c796aa4c5" />
+
+
 ## License
 
 MIT License - see LICENSE file for details
